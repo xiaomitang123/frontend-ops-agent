@@ -45,6 +45,7 @@ class SessionStore:
         trace_id: str | None = None,
         trace_url: str | None = None,
         mode: str = "demo",
+        conclusion: dict[str, Any] | None = None,
     ) -> None:
         with self._lock:
             data = self._read()
@@ -57,18 +58,19 @@ class SessionStore:
             if not session.get("title"):
                 session["title"] = user_message[:40] or session_id
             session["updated_at"] = time.time()
-            session["turns"].append(
-                {
-                    "user": user_message,
-                    "reply": reply,
-                    "steps": steps,
-                    "duration_ms": duration_ms,
-                    "trace_id": trace_id,
-                    "trace_url": trace_url,
-                    "mode": mode,
-                    "ts": time.time(),
-                }
-            )
+            turn: dict[str, Any] = {
+                "user": user_message,
+                "reply": reply,
+                "steps": steps,
+                "duration_ms": duration_ms,
+                "trace_id": trace_id,
+                "trace_url": trace_url,
+                "mode": mode,
+                "ts": time.time(),
+            }
+            if conclusion is not None:
+                turn["conclusion"] = conclusion
+            session["turns"].append(turn)
             data[session_id] = session
             self._write(data)
 

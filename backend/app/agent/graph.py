@@ -97,6 +97,7 @@ async def run_agent(
         "degraded_lanes": [],
         "approval": None,
         "source": source,
+        "conclusion": None,
     }
     async for evt in stream_agent(
         user_text=user_text,

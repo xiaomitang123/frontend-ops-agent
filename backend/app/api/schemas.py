@@ -18,6 +18,19 @@ class ChatRequest(BaseModel):
     )
 
 
+class Conclusion(BaseModel):
+    summary: str = ""
+    file: str | None = None
+    line: int | None = None
+    commit: str | None = None
+    suggestion: str = ""
+    patch_suggestion: str | None = None
+    citations: list[dict[str, str]] = Field(default_factory=list)
+    degraded_lanes: list[str] = Field(default_factory=list)
+    confidence: str = "low"
+    reused: bool = False
+
+
 class ChatResponse(BaseModel):
     session_id: str
     reply: str
@@ -29,6 +42,7 @@ class ChatResponse(BaseModel):
     degraded_lanes: list[str] = Field(default_factory=list)
     approval: dict[str, Any] | None = None
     source: str | None = None
+    conclusion: dict[str, Any] | None = None
 
 
 class AlertWebhookResponse(BaseModel):

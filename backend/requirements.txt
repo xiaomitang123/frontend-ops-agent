@@ -13,6 +13,7 @@ aiosqlite>=0.20.0
 python-dotenv>=1.0.0
 langsmith>=0.16.6
 sse-starlette>=2.1.0
+langgraph-cli[inmem]>=0.2.0
 
 # Dev / test
 pytest>=8.0.0

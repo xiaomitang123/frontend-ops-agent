@@ -4,6 +4,7 @@ backend/**/__pycache__/
 backend/.pytest_cache/
 backend/.env
 backend/data/
+backend/.langgraph_api/
 backend/eval/last_run.json
 backend/eval/history.jsonl
 frontend/node_modules/

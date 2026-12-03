@@ -22,7 +22,12 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.types import Command, Send, interrupt
 
 from app.agent.actions import action_store
-from app.agent.demo import synthesize_reply
+from app.agent.conclusion import (
+    draft_from_demo,
+    finalize_conclusion,
+    format_diagnosis_text,
+    parse_llm_draft,
+)
 from app.agent.graph import _build_llm, _content_to_str, use_demo_mode
 from app.config import get_settings
 from app.tools.code_diff import get_change_diff
@@ -47,6 +52,7 @@ class OpsState(TypedDict, total=False):
     evidence: Annotated[list[dict[str, Any]], operator.add]
     steps: Annotated[list[dict[str, Any]], operator.add]
     diagnosis: str
+    conclusion: dict[str, Any]
 
 
 def route_incident(text: str, *, source: str = "web") -> tuple[list[str], bool]:
@@ -280,38 +286,42 @@ def _network_target(incident: str) -> str:
 async def reduce(state: OpsState) -> dict[str, Any]:
     evidence = state.get("evidence") or []
     incident = state.get("incident") or ""
-    ok_text = [item["content"] for item in evidence if item.get("ok")]
+    write_intent = bool(state.get("write_intent"))
     try:
         if use_demo_mode():
-            diagnosis = synthesize_reply(incident, ok_text)
+            draft = draft_from_demo(incident, evidence)
         else:
-            diagnosis = await asyncio.wait_for(_llm_reduce(incident, evidence), timeout=30)
+            draft = await asyncio.wait_for(_llm_reduce_draft(incident, evidence), timeout=30)
     except Exception as exc:  # noqa: BLE001
-        logger.warning("reduce degraded to deterministic summary: %s", exc)
-        diagnosis = synthesize_reply(incident, ok_text)
-    failed = [item for item in evidence if not item.get("ok")]
-    if failed:
-        diagnosis += "\n\n【降级】\n" + "\n".join(f"- {item['lane']}：{item['content']}" for item in failed)
-    if state.get("write_intent"):
-        diagnosis += "\n\n【待审批】诊断已完成。回复「确认」才会创建缺陷单，「取消」则只保留结论。"
+        logger.warning("reduce degraded to deterministic draft: %s", exc)
+        draft = draft_from_demo(incident, evidence)
+
+    conclusion = finalize_conclusion(draft=draft, evidence=evidence, reused=False)
+    diagnosis = format_diagnosis_text(conclusion, write_intent=write_intent)
     return {
         "diagnosis": diagnosis,
+        "conclusion": conclusion,
         "steps": [{"type": "answer", "node": "reduce", "content": diagnosis}],
     }
 
 
-async def _llm_reduce(incident: str, evidence: list[dict[str, Any]]) -> str:
+async def _llm_reduce_draft(incident: str, evidence: list[dict[str, Any]]) -> dict[str, Any]:
     llm = _build_llm()
     packed = "\n\n".join(
         f"[{item['lane']}] {'ok' if item.get('ok') else 'degraded'}\n{item.get('content', '')[:2500]}"
         for item in evidence
     )
     prompt = (
-        "你是前端故障汇总器。只能根据下面的通道证据下结论，不能调用工具，不能编造未出现的 commit。\n"
-        "用中文输出【现象】【根因假设】【证据】【建议】。证据不足就写证据不足。\n\n"
+        "你是前端故障汇总器。只能根据通道证据起草结论，不能调用工具，不能编造未出现的文件或 commit。\n"
+        "只返回 JSON（不要置信度字段，置信度由运行时计算）：\n"
+        '{"summary":"一两句现象和根因","suggestion":"修复建议",'
+        '"patch_suggestion":"最多十几行修改示意或 null",'
+        '"file":"证据中出现的文件或 null","line":45,"commit":"证据中出现的 sha 或 null"}\n'
+        "证据不足时 summary 写清楚缺什么；找不到的 file/line/commit 必须为 null。\n\n"
         f"故障：\n{incident}\n\n证据：\n{packed}"
     )
-    return _content_to_str((await llm.ainvoke(prompt)).content)
+    raw = _content_to_str((await llm.ainvoke(prompt)).content)
+    return parse_llm_draft(raw)
 
 
 def route_after_reduce(state: OpsState) -> str:
@@ -346,8 +356,12 @@ async def approval(state: OpsState) -> dict[str, Any]:
         action_store.resolve(action_id, "rejected", "user rejected")
         note = "【审批】已取消创建缺陷单。上面的诊断结论仍然有效。"
     diagnosis = (state.get("diagnosis") or "") + "\n\n" + note
+    conclusion = dict(state.get("conclusion") or {})
+    if conclusion:
+        conclusion = {**conclusion, "suggestion": (conclusion.get("suggestion") or "") + f"\n{note}"}
     return {
         "diagnosis": diagnosis,
+        "conclusion": conclusion,
         "steps": [{"type": "answer", "node": "approval", "content": note}],
     }
 

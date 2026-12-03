@@ -45,6 +45,29 @@ npm run dev
 
 打开 http://127.0.0.1:3000 （诊断台）与 http://127.0.0.1:3000/dashboard。
 
+### LangSmith Studio（本地调试图）
+
+Tracing 只负责上报；Studio 需要单独起 Agent Server：
+
+```bash
+cd backend
+source .venv/bin/activate
+langgraph dev
+```
+
+终端会打印 Studio 链接（APAC 一般为 `https://apac.smith.langchain.com/studio/?baseUrl=http://127.0.0.1:2024`）。  
+用 **Graph 模式**（本图状态不是 MessagesState，Chat 模式不适用）。新建 run，输入示例：
+
+```json
+{
+  "incident": "首页白屏了，报错 TypeError: props.data is undefined",
+  "session_id": "studio-1",
+  "source": "web"
+}
+```
+
+可与 FastAPI（`:8000`）同时运行；Studio 不走监控台 `/chat`。
+
 ### 评测
 
 ```bash

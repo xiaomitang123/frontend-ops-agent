@@ -40,6 +40,11 @@ async def test_parallel_lanes_share_one_diagnosis(monkeypatch):
     }
     assert {"query_sentry", "wiki_rag", "get_change_diff"} <= tools
     assert "8f3a2b1" in result["diagnosis"]
+    conclusion = result.get("conclusion") or {}
+    assert conclusion.get("confidence") == "high"
+    assert conclusion.get("file") == "src/views/Home.vue"
+    assert conclusion.get("commit") == "8f3a2b1"
+    assert conclusion.get("degraded_lanes") == []
 
 
 @pytest.mark.asyncio
@@ -63,6 +68,7 @@ async def test_one_lane_timeout_does_not_drop_other_evidence(monkeypatch):
         config={"configurable": {"thread_id": "s2"}},
     )
     assert "降级" in result["diagnosis"]
+    assert "logs" in (result.get("conclusion") or {}).get("degraded_lanes", [])
     assert any(step.get("tool") == "wiki_rag" for step in result["steps"])
 
 

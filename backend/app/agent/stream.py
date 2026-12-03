@@ -42,6 +42,7 @@ async def stream_agent(
     mode = "orchestrator-demo" if use_demo_mode() else "orchestrator"
     ok = True
     final_text = ""
+    conclusion: dict[str, Any] | None = None
     degraded_lanes: list[str] = []
     approval = None
 
@@ -91,6 +92,9 @@ async def stream_agent(
                         trace_id = str(evt["data"]["trace_id"])
                     if evt["data"].get("approval"):
                         approval = evt["data"]["approval"]
+                    if isinstance(evt["data"].get("conclusion"), dict):
+                        conclusion = evt["data"]["conclusion"]
+                        degraded_lanes = list(conclusion.get("degraded_lanes") or degraded_lanes)
                 yield evt
     except Exception as exc:  # noqa: BLE001
         ok = False
@@ -109,6 +113,8 @@ async def stream_agent(
                     tools_used.append(t["name"])
 
     token_estimate = max(80, len(content) // 3 + len(final_text) // 3)
+    if conclusion and not degraded_lanes:
+        degraded_lanes = list(conclusion.get("degraded_lanes") or [])
 
     session_store.upsert_turn(
         session_id=session_id,
@@ -119,6 +125,7 @@ async def stream_agent(
         trace_id=trace_id,
         trace_url=trace_url,
         mode=mode,
+        conclusion=conclusion,
     )
     metrics_store.record(
         session_id=session_id,
@@ -143,6 +150,7 @@ async def stream_agent(
             "degraded_lanes": degraded_lanes,
             "approval": approval,
             "source": source,
+            "conclusion": conclusion,
         },
     }
 
@@ -208,6 +216,7 @@ async def _stream_graph(
     }
 
     final_text = ""
+    conclusion: dict[str, Any] | None = None
     pending_action = None
     input_state = {
         "incident": _incident_text(session_id, content),
@@ -240,10 +249,18 @@ async def _stream_graph(
                 yield {"event": "step", "data": step}
             if update.get("diagnosis"):
                 final_text = update["diagnosis"]
+            if isinstance(update.get("conclusion"), dict):
+                conclusion = update["conclusion"]
 
     state = await graph.aget_state(config)
     if getattr(state, "interrupts", None):
         pending_action = pending_action or _interrupt_payload(state.interrupts)
+    values = getattr(state, "values", None) or {}
+    if isinstance(values, dict):
+        if values.get("diagnosis"):
+            final_text = values["diagnosis"]
+        if isinstance(values.get("conclusion"), dict):
+            conclusion = values["conclusion"]
 
     if pending_action:
         yield {"event": "approval_required", "data": pending_action}
@@ -256,7 +273,14 @@ async def _stream_graph(
     yield {"event": "meta", "data": {"trace_url": url, "trace_id": run_id}}
     yield {
         "event": "final",
-        "data": {"reply": final_text, "trace_url": url, "trace_id": run_id, "approval": pending_action},
+        "data": {
+            "reply": final_text,
+            "trace_url": url,
+            "trace_id": run_id,
+            "approval": pending_action,
+            "conclusion": conclusion,
+            "degraded_lanes": (conclusion or {}).get("degraded_lanes") or [],
+        },
     }
 
 def _interrupt_payload(value: Any) -> dict[str, Any] | None:
