@@ -1,0 +1,32 @@
+[
+  {
+    "id": "wiki-001",
+    "title": "首页白屏排查手册",
+    "tags": ["白屏", "首页", "TypeError", "props"],
+    "content": "首页白屏常见原因：\n1. 组件 props 缺少默认值或判空，导致访问 undefined 属性抛错。\n2. 路由懒加载 chunk 失败（ChunkLoadError），检查 CDN 与发布一致性。\n3. JS 运行时错误未被捕获，ErrorBoundary 未覆盖根组件。\n排查步骤：先查 Sentry 堆栈定位文件行号 → 对照最近 Commit Diff → 确认是否有默认值/可选链被删 → 检查 CDN 资源 200。\n典型案例：Home.vue 中 props.data 默认值被移除后，线上出现 TypeError: props.data is undefined。"
+  },
+  {
+    "id": "wiki-002",
+    "title": "ChunkLoadError 与 CDN 缓存",
+    "tags": ["ChunkLoadError", "CDN", "webpack", "发布"],
+    "content": "ChunkLoadError 通常因发版后旧 HTML 引用了已失效的 chunk hash。\n处理：\n1. 确认 CDN 回源正常，静态资源返回 200。\n2. 开启 HTML 短缓存 / no-cache，JS/CSS 长缓存。\n3. 引导用户强刷；必要时回滚发布。\n4. 使用 net_check 工具检查 CDN 节点延迟与状态码。"
+  },
+  {
+    "id": "wiki-003",
+    "title": "接口失败导致页面异常",
+    "tags": ["NetworkError", "API", "网关", "个人中心"],
+    "content": "接口失败不一定白屏，但未做错误态时可能空白。\n排查：检查 gateway 健康、CORS、鉴权 token 过期。\n建议前端统一错误边界 + Toast，避免静默失败。"
+  },
+  {
+    "id": "wiki-004",
+    "title": "Pinia / Vuex 循环依赖",
+    "tags": ["store", "ReferenceError", "初始化", "购物车"],
+    "content": "Cannot access before initialization 多见于 store 循环 import。\n解法：抽出共享逻辑到独立模块，或延迟调用 store。部署前用 lint 检查 circular dependency。"
+  },
+  {
+    "id": "wiki-005",
+    "title": "前端故障分级响应",
+    "tags": ["值班", "告警", "SOP"],
+    "content": "P0（大面积白屏/支付不可用）：5 分钟内响应，优先回滚。\nP1（局部功能异常）：查 Sentry 影响面，定位 commit。\nP2（偶发）：记录案例入库，安排迭代修复。\nAgent 诊断后应给出：根因假设、证据（堆栈/diff/CDN）、建议动作（回滚/修代码/建缺陷）。"
+  }
+]

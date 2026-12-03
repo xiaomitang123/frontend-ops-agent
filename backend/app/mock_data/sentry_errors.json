@@ -1,0 +1,125 @@
+[
+  {
+    "id": "err-1001",
+    "project": "frontend-portal",
+    "level": "error",
+    "message": "TypeError: props.data is undefined",
+    "culprit": "src/views/Home.vue",
+    "timestamp": "2026-11-27T08:12:33Z",
+    "count": 1284,
+    "tags": {
+      "page": "首页",
+      "release": "v2.4.1",
+      "browser": "Chrome 131"
+    },
+    "stacktrace": [
+      {
+        "filename": "src/views/Home.vue",
+        "function": "Home.setup",
+        "lineno": 45,
+        "colno": 18,
+        "context": "const list = props.data.items.map(...)"
+      },
+      {
+        "filename": "src/components/DataTable.vue",
+        "function": "renderRows",
+        "lineno": 22,
+        "colno": 5,
+        "context": "rows.forEach(row => ...)"
+      }
+    ],
+    "recent_commits": [
+      {
+        "sha": "8f3a2b1",
+        "author": "alice",
+        "message": "refactor: remove default empty object for props.data",
+        "files": ["src/views/Home.vue"]
+      }
+    ]
+  },
+  {
+    "id": "err-1002",
+    "project": "frontend-portal",
+    "level": "error",
+    "message": "ChunkLoadError: Loading chunk 3 failed",
+    "culprit": "webpack/runtime",
+    "timestamp": "2026-11-26T15:40:01Z",
+    "count": 89,
+    "tags": {
+      "page": "订单列表",
+      "release": "v2.4.0",
+      "cdn": "cdn.example.com"
+    },
+    "stacktrace": [
+      {
+        "filename": "webpack/runtime/load_chunk",
+        "function": "__webpack_require__.e",
+        "lineno": 1,
+        "colno": 1,
+        "context": "Failed to fetch dynamically imported module"
+      }
+    ],
+    "recent_commits": [
+      {
+        "sha": "c91de44",
+        "author": "bob",
+        "message": "chore: bump webpack splitChunks",
+        "files": ["webpack.config.js"]
+      }
+    ]
+  },
+  {
+    "id": "err-1003",
+    "project": "frontend-portal",
+    "level": "warning",
+    "message": "NetworkError: Failed to fetch /api/user/profile",
+    "culprit": "src/api/user.ts",
+    "timestamp": "2026-11-27T09:01:12Z",
+    "count": 56,
+    "tags": {
+      "page": "个人中心",
+      "release": "v2.4.1",
+      "api": "gateway.example.com"
+    },
+    "stacktrace": [
+      {
+        "filename": "src/api/user.ts",
+        "function": "fetchProfile",
+        "lineno": 18,
+        "colno": 12,
+        "context": "const res = await fetch('/api/user/profile')"
+      }
+    ],
+    "recent_commits": []
+  },
+  {
+    "id": "err-1004",
+    "project": "frontend-portal",
+    "level": "error",
+    "message": "ReferenceError: Cannot access 'store' before initialization",
+    "culprit": "src/stores/cart.ts",
+    "timestamp": "2026-11-25T11:22:00Z",
+    "count": 34,
+    "tags": {
+      "page": "购物车",
+      "release": "v2.3.9"
+    },
+    "stacktrace": [
+      {
+        "filename": "src/stores/cart.ts",
+        "function": "useCartStore",
+        "lineno": 8,
+        "colno": 1,
+        "context": "export const useCartStore = defineStore('cart', () => { ... })"
+      }
+    ],
+    "recent_commits": [
+      {
+        "sha": "a1b2c3d",
+        "author": "carol",
+        "message": "fix: circular import between cart and user store",
+        "files": ["src/stores/cart.ts", "src/stores/user.ts"]
+      }
+    ]
+  }
+]

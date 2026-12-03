@@ -1,0 +1,74 @@
+[
+  {
+    "id": "case-001",
+    "input": "首页白屏了，报错 TypeError: props.data is undefined",
+    "expected_tools": ["query_sentry", "wiki_rag"],
+    "expected_keywords": ["8f3a2b1", "Home.vue", "props.data"]
+  },
+  {
+    "id": "case-002",
+    "input": "订单列表 ChunkLoadError，是不是 CDN 挂了？",
+    "expected_tools": ["net_check"],
+    "expected_keywords": ["CDN", "cdn"]
+  },
+  {
+    "id": "case-003",
+    "input": "个人中心 NetworkError: Failed to fetch /api/user/profile",
+    "expected_tools": ["query_sentry", "net_check"],
+    "expected_keywords": ["profile", "gateway"]
+  },
+  {
+    "id": "case-004",
+    "input": "购物车报错 Cannot access 'store' before initialization",
+    "expected_tools": ["query_sentry", "wiki_rag"],
+    "expected_keywords": ["store", "循环"]
+  },
+  {
+    "id": "case-005",
+    "input": "帮我查一下 cdn.example.com 状态",
+    "expected_tools": ["net_check"],
+    "expected_keywords": ["cdn.example.com", "状态"]
+  },
+  {
+    "id": "case-006",
+    "input": "首页白屏，截图里是 TypeError",
+    "expected_tools": ["query_sentry", "wiki_rag"],
+    "expected_keywords": ["白屏", "TypeError"]
+  },
+  {
+    "id": "case-007",
+    "input": "发布后大量 Loading chunk failed",
+    "expected_tools": ["net_check", "wiki_rag"],
+    "expected_keywords": ["Chunk", "CDN"]
+  },
+  {
+    "id": "case-008",
+    "input": "Sentry 里 Home.vue 第 45 行一直在报错",
+    "expected_tools": ["query_sentry"],
+    "expected_keywords": ["Home.vue", "45"]
+  },
+  {
+    "id": "case-009",
+    "input": "网关是不是挂了导致页面空白？",
+    "expected_tools": ["net_check"],
+    "expected_keywords": ["gateway"]
+  },
+  {
+    "id": "case-010",
+    "input": "按值班 SOP，P0 白屏应该怎么处理？",
+    "expected_tools": ["wiki_rag"],
+    "expected_keywords": ["P0", "回滚", "值班"]
+  },
+  {
+    "id": "case-011",
+    "input": "props.data is undefined，最近有谁改过？",
+    "expected_tools": ["query_sentry"],
+    "expected_keywords": ["8f3a2b1", "alice"]
+  },
+  {
+    "id": "case-012",
+    "input": "广州用户反馈静态资源很慢",
+    "expected_tools": ["net_check"],
+    "expected_keywords": ["广州", "degraded"]
+  }
+]

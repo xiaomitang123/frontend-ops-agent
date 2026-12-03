@@ -1,0 +1,45 @@
+{
+  "cdn.example.com": {
+    "host": "cdn.example.com",
+    "status": "degraded",
+    "http_status": 200,
+    "latency_ms": 420,
+    "edge_nodes": [
+      {"region": "cn-hangzhou", "status": "ok", "latency_ms": 38},
+      {"region": "cn-beijing", "status": "ok", "latency_ms": 52},
+      {"region": "cn-guangzhou", "status": "degraded", "latency_ms": 890, "note": "packet loss 12%"}
+    ],
+    "recent_incidents": [
+      "2026-11-27T07:50Z 广州节点抖动，静态资源偶发超时"
+    ]
+  },
+  "static.example.com": {
+    "host": "static.example.com",
+    "status": "ok",
+    "http_status": 200,
+    "latency_ms": 45,
+    "edge_nodes": [
+      {"region": "cn-hangzhou", "status": "ok", "latency_ms": 28},
+      {"region": "cn-beijing", "status": "ok", "latency_ms": 41}
+    ],
+    "recent_incidents": []
+  },
+  "gateway.example.com": {
+    "host": "gateway.example.com",
+    "status": "ok",
+    "http_status": 200,
+    "latency_ms": 62,
+    "edge_nodes": [
+      {"region": "cn-hangzhou", "status": "ok", "latency_ms": 30}
+    ],
+    "recent_incidents": []
+  },
+  "default": {
+    "host": "unknown",
+    "status": "unknown",
+    "http_status": 0,
+    "latency_ms": -1,
+    "edge_nodes": [],
+    "recent_incidents": ["目标主机未在 Mock 数据中，请检查域名拼写"]
+  }
+}
